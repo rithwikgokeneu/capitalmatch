@@ -1,13 +1,22 @@
 name: keep-streamlit-awake
 
+# GitHub delays and drops scheduled runs under load, so "every 4 hours" ran
+# about once a day and the app slept in between. Run hourly (off the busy
+# :00 minute) so a few dropped runs still keep the gap well under Streamlit's
+# idle timeout.
 on:
   schedule:
-    - cron: "0 */4 * * *"   # runs every 4 hours (UTC)
-  workflow_dispatch:         # lets you run it manually from the Actions tab
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: false
 
 jobs:
   visit:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/setup-python@v5
         with:
@@ -21,9 +30,20 @@ jobs:
       - name: Visit the app (and wake it if asleep)
         run: |
           python - <<'EOF'
+          import sys
           from playwright.sync_api import sync_playwright
 
           URL = "https://capitalmatch-rithwik.streamlit.app/"
+
+          def app_loaded(page):
+              # The app runs inside an iframe; look for the Fundlight hero in any frame.
+              for frame in page.frames:
+                  try:
+                      if frame.query_selector(".fl-hero"):
+                          return True
+                  except Exception:
+                      pass
+              return False
 
           with sync_playwright() as p:
               browser = p.chromium.launch()
@@ -34,10 +54,19 @@ jobs:
               btn = page.get_by_role("button", name="Yes, get this app back up")
               if btn.count():
                   print("App was asleep - waking it up")
-                  btn.click()
-                  page.wait_for_timeout(90000)  # give it time to boot
+                  btn.first.click()
               else:
                   print("App is awake")
+
+              for _ in range(24):          # up to 4 minutes for a cold start
+                  if app_loaded(page):
+                      print("App loaded OK")
+                      break
+                  page.wait_for_timeout(10000)
+              else:
+                  print("App did not finish loading")
+                  browser.close()
+                  sys.exit(1)
 
               browser.close()
           EOF
