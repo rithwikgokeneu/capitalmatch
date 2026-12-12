@@ -27,6 +27,24 @@ BUBBLE = ("<svg class='fl-bubble' viewBox='0 0 120 110' aria-hidden='true'><path
           "c4 .6 8 1 12 1 31 0 54-18 54-41S91 6 60 6z' fill='#F2A007' stroke='{o}' stroke-width='6' stroke-linejoin='round'/>"
           "<text x='60' y='66' text-anchor='middle' font-family='Bricolage Grotesque' font-weight='800' font-size='50' fill='#6E1423'>F!</text></svg>")
 
+LOADER_BUBBLE = BUBBLE.format(o='#FBF3E4').replace("class='fl-bubble'", "class='bub'")
+
+
+def loader_html(head, n, lines):
+    spans = "".join(f"<span>{e(x)}</span>" for x in lines[:4])
+    return (f"<div class='fl-load' role='status' aria-live='polite'><div class='ump'><span><b>F!</b> {e(head)}</span><i>● LIVE</i></div>"
+            f"<div class='field'>{LOADER_BUBBLE}"
+            "<div class='pitch'></div><div class='crease'></div><div class='ball'></div>"
+            "<div class='stumps'><i></i><i></i><i></i></div><div class='bails'></div><div class='howzat'>HOWZAT!</div></div>"
+            f"<div class='row'><span class='num' style='--to:{int(n)}' aria-hidden='true'></span><span class='lbl'>DEALS CHECKED</span>"
+            f"<div class='lines'>{spans}</div></div><div class='prog'><i></i></div></div>")
+
+
+_PCOL = ["#F2A007", "#D6336C", "#12A4A0", "#FBF3E4"]
+PETALS = "<div class='fl-petals' aria-hidden='true'>" + "".join(
+    f"<i style='left:{(k * 37) % 100}%;background:{_PCOL[k % 4]};animation-delay:{(k % 7) * 0.12:.2f}s;--dx:{((k * 53) % 120) - 60}px'></i>"
+    for k in range(28)) + "</div>"
+
 st.markdown("""<style>
 @font-face{font-family:"Bricolage Grotesque";font-weight:800;src:url(app/static/fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2")}
 @font-face{font-family:"Big Shoulders Display";font-weight:900;src:url(app/static/fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
@@ -36,7 +54,61 @@ st.markdown("""<style>
 @font-face{font-family:"Noto Sans Telugu";font-weight:700;src:url(app/static/fonts/noto-sans-telugu-700.woff2) format("woff2")}
 @property --num{syntax:'<integer>';initial-value:0;inherits:false}
 :root{--maroon:#6E1423;--marigold:#F2A007;--lime:#FBF3E4;--ink:#14171F;--turq:#12A4A0;--pink:#D6336C}
-html,body,[class*="st-"],.stMarkdown,p,li,label,input,textarea{font-family:Inter,system-ui,sans-serif}
+.stApp,.stMarkdown,p,li,label,input,textarea{font-family:Inter,system-ui,sans-serif}
+[data-testid="stMarkdownContainer"],[data-testid="stMarkdownContainer"] *,[data-testid="stCaptionContainer"],[data-testid="stWidgetLabel"] *,[data-testid="stAlert"] *{font-family:Inter,system-ui,sans-serif}
+[data-testid="stIconMaterial"],.material-symbols-rounded,.material-icons{font-family:"Material Symbols Rounded" !important}
+[data-testid="stToolbarActions"],[data-testid="stMainMenu"],[data-testid="stAppDeployButton"],[data-testid="stDecoration"],[data-testid="stStatusWidget"],footer{display:none !important}
+header[data-testid="stHeader"]{background:transparent !important}
+/* hover life */
+.fl-panel{transition:transform .2s}.fl-panel:hover{transform:translateY(-6px) rotate(-1.2deg)}
+.card{transition:transform .15s,box-shadow .15s}.card:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
+.fl-panel .fl-say{animation:bob 3s ease-in-out infinite}.fl-panel.p2 .fl-say{animation-delay:.4s}.fl-panel.p3 .fl-say{animation-delay:.8s}
+/* ===== loader: bowled! ===== */
+.fl-load{background:var(--maroon);border:4px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);overflow:hidden;margin:14px 0;color:var(--lime);position:relative}
+.fl-load .ump{background:var(--ink);display:flex;justify-content:space-between;align-items:center;padding:12px 22px;font:900 24px/1 "Big Shoulders Display";letter-spacing:.08em}
+.fl-load .ump b{color:var(--marigold)}.fl-load .ump i{font-style:normal;color:var(--pink);animation:blink .8s steps(2) infinite}
+.fl-load .field{position:relative;height:150px;margin:0 22px}
+.fl-load .pitch{position:absolute;left:0;right:0;bottom:26px;height:10px;background:var(--lime);border-radius:5px;opacity:.9}
+.fl-load .crease{position:absolute;right:70px;bottom:20px;width:4px;height:22px;background:var(--lime)}
+.fl-load .stumps{position:absolute;right:30px;bottom:36px;display:flex;gap:7px;transform-origin:bottom center;animation:stumps 1.8s infinite}
+.fl-load .stumps i{display:block;width:7px;height:74px;background:var(--marigold);border:2px solid var(--ink);border-radius:3px}
+.fl-load .bails{position:absolute;right:28px;bottom:112px;width:42px;height:7px;background:var(--marigold);border:2px solid var(--ink);border-radius:3px;animation:bails 1.8s infinite}
+.fl-load .ball{position:absolute;left:0;bottom:36px;width:30px;height:30px;border-radius:50%;background:var(--pink);border:3px solid var(--ink);animation:bowl 1.8s cubic-bezier(.4,0,.6,1) infinite}
+.fl-load .ball:after{content:"";position:absolute;inset:11px -2px;border-top:2px dashed var(--lime);border-bottom:2px dashed var(--lime);animation:spin .3s linear infinite}
+.fl-load .bub{position:absolute;left:46%;top:6px;width:74px;animation:bounce .6s ease-in-out infinite alternate}
+.fl-load .row{display:flex;align-items:flex-end;gap:26px;padding:6px 22px 4px;flex-wrap:wrap}
+.fl-load .num{min-width:150px;text-align:right;font-variant-numeric:tabular-nums;font:900 96px/.85 "Big Shoulders Display";color:var(--marigold);counter-reset:n var(--num);animation:countloop 2.4s linear infinite}
+.fl-load .num:after{content:counter(n)}
+.fl-load .lbl{font:900 30px/1 "Big Shoulders Display";letter-spacing:.06em}
+.fl-load .lines{position:relative;height:30px;flex:1;min-width:280px;font:800 22px/30px "Bricolage Grotesque"}
+.fl-load .lines span{position:absolute;left:0;top:0;opacity:0;animation:cycle 8s infinite}
+.fl-load .lines span:nth-child(2){animation-delay:2s}.fl-load .lines span:nth-child(3){animation-delay:4s}.fl-load .lines span:nth-child(4){animation-delay:6s}
+.fl-load .prog{height:16px;margin:12px 22px 20px;border:3px solid var(--ink);border-radius:10px;background:var(--ink);overflow:hidden}
+.fl-load .prog i{display:block;height:100%;width:100%;background:repeating-linear-gradient(-45deg,var(--marigold) 0 14px,#ffd36b 14px 28px);background-size:40px 40px;animation:stripes .6s linear infinite,grow 14s ease-out forwards;transform-origin:left}
+@keyframes bowl{0%{left:0;bottom:36px;opacity:1}40%{left:40%;bottom:112px}58%{left:62%;bottom:36px}80%{left:calc(100% - 84px);bottom:72px;opacity:1}100%{left:calc(100% - 84px);bottom:72px;opacity:0}}
+@keyframes stumps{0%,74%{transform:rotate(0)}80%{transform:rotate(22deg) translateX(6px)}92%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+@keyframes bails{0%,74%{transform:none;opacity:1}86%{transform:translate(40px,-60px) rotate(220deg);opacity:1}95%{opacity:0}100%{transform:none;opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fl-load .howzat{position:absolute;right:96px;top:4px;background:var(--lime);color:var(--maroon);border:3px solid var(--ink);border-radius:14px;padding:4px 12px;font:800 24px/1 "Bricolage Grotesque";opacity:0;transform-origin:bottom right;animation:howzat 1.8s infinite}
+@keyframes howzat{0%,76%{opacity:0;transform:scale(.3) rotate(-10deg)}82%{opacity:1;transform:scale(1.15) rotate(4deg)}88%,96%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes bounce{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-14px) rotate(6deg)}}
+@keyframes countloop{from{--num:0}to{--num:var(--to)}}
+@keyframes cycle{0%{opacity:0;transform:translateY(14px)}5%,22%{opacity:1;transform:none}27%,100%{opacity:0;transform:translateY(-14px)}}
+@keyframes stripes{to{background-position:40px 0}}
+@keyframes grow{from{transform:scaleX(.03)}to{transform:scaleX(.94)}}
+@keyframes blink{50%{opacity:.2}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+/* ===== results celebration ===== */
+.fl-board{position:relative}
+.fl-petals{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.fl-petals i{position:absolute;top:-24px;width:14px;height:20px;border-radius:50% 50% 50% 0;opacity:0;animation:petal 2.6s ease-in forwards}
+@keyframes petal{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(420px) translateX(var(--dx)) rotate(540deg)}}
+.fl-verdict{animation:slam .5s 1.3s both}
+@keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(-8deg)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:none}}
+.fl-board .top{animation:flip .6s both}@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}
+.fit .n.cnt{counter-reset:n var(--num);animation:count 1.1s .3s ease-out both}.fit .n.cnt:after{content:counter(n)}
+.fit .bar{transform-origin:left;animation:barfill 1.2s .4s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes barfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 h1,h2,h3,h4,.stSubheader,[data-testid="stHeading"] *{font-family:"Bricolage Grotesque",system-ui,sans-serif !important;font-weight:800 !important;letter-spacing:-.02em;color:var(--ink)}
 .block-container{padding-top:4.2rem;max-width:1150px}
 .fl-fresh{background:var(--lime);border:3px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:10px}.fl-fresh b{font:900 22px/1 "Big Shoulders Display";color:var(--maroon)}
@@ -161,8 +233,12 @@ try:
 except Exception:
     st.error("The funding data could not be loaded right now. Please refresh the page in a minute.")
     st.stop()
+_boot = st.empty()
+_boot.markdown(loader_html("WARMING UP", len(verified), ["Fetching this week's funding news…", "Pulling live SEC Form D filings…",
+               "Running the quality gate…", "Rolling out the pitch…"]), unsafe_allow_html=True)
 live, live_note = get_live_news()
 sec_live, sec_note = get_live_sec()
+_boot.empty()
 records, n_live = merge_records(verified, live + sec_live)
 try:
     investors = get_investors()
@@ -250,17 +326,21 @@ if go:
             raise InputProblem("\n".join(problems))
         form["sector_keywords"] = SECTORS.get(sector, "")
         form["country_code"] = COUNTRIES.get(country, "")
-        with st.spinner(f"Comparing your raise with {len(records)} real funding deals…"):
-            cands = shortlist(form, records, n=12 if (max_matches or 5) <= 5 else 16, recent_first=bool(recent_first))
+        _load = st.empty()
+        _load.markdown(loader_html("THIRD UMPIRE · DECISION PENDING", len(records),
+                       [f"Checking {len(records)} real funding records…", "Reading your one-line pitch…",
+                        "Ruling out the look-alikes…", "Writing the reasons, one by one…"]), unsafe_allow_html=True)
+        cands = shortlist(form, records, n=12 if (max_matches or 5) <= 5 else 16, recent_first=bool(recent_first))
         if not cands:
+            _load.empty()
             st.session_state.pop("result", None)
             st.info("We couldn't find any deals similar to yours in the current data. Try a broader sector, or add a few "
                     "keywords that describe what you do, then press **Find who to pitch** again.")
         else:
-            with st.spinner("Third umpire is reviewing the closest deals. This usually takes 5 to 15 seconds…"):
-                res, err = call_gemini(build_prompt(form, cands), api_key())
-                result = check_answer(res, err, cands, max_matches=form["max_matches"])
+            res, err = call_gemini(build_prompt(form, cands), api_key())
+            result = check_answer(res, err, cands, max_matches=form["max_matches"])
             st.session_state["result"] = {"form": form, "result": result, "n": len(cands)}
+        _load.empty()
     except InputProblem as e:
         st.session_state.pop("result", None)
         st.error("**A few things need fixing before we can search:**\n\n" + "\n".join(f"- {p}" for p in str(e).split("\n")))
@@ -279,7 +359,7 @@ if "result" in st.session_state:
         st.warning(f"Our AI analyst wasn't available ({r['problem']}), so these results use our matching rules only. "
                    "They're still real deals, but without the written analysis. Press **Find who to pitch** again in a minute for the full report.")
     kept, ruled = len(a["top_matches"]), len(a["rejected"])
-    st.markdown(f"""<div class="fl-board"><div class="top">Your raise · {e(f.get('stage'))} · {e(f['company_name'])}</div>
+    st.markdown(f"""<div class="fl-board">{PETALS}<div class="top">Your raise · {e(f.get('stage'))} · {e(f['company_name'])}</div>
 <div class="row"><div><span class="fl-n in cnt" style="--to:{kept}" aria-label="{kept}"></span><span class="fl-l in">IN</span></div>
 <div><span class="fl-n cnt" style="--to:{ruled}" aria-label="{ruled}"></span><span class="fl-l">OUT</span></div>
 <div class="fl-chk">{n} CHECKED</div></div>
@@ -301,7 +381,7 @@ if "result" in st.session_state:
 {' · ' + e(m['geography']) if m.get('geography') else ''} · {e(m.get('date',''))} · <span class='ok'>✓</span> {e(m.get('source',''))}</div>
 <div>{e(m['why'])}</div>{angle}{named}<div style='margin-top:8px'><a href='{e(m.get('source_url',''))}' target='_blank'>Check the source ↗</a>
 &nbsp;·&nbsp; <a href='{e(deal_investors_url(m['company_name'], m.get('date')))}' target='_blank'>Find who invested ↗</a>{site}</div></div>
-<div class='fit'><span class='n'>{s}</span><small>FIT / 100</small><span class='bar' style='background:{colr};width:{max(s,8)}%'></span></div></div>""",
+<div class='fit'><span class='n cnt' style='--to:{s}' aria-label='{s}'></span><small>FIT / 100</small><span class='bar' style='background:{colr};width:{max(s,8)}%'></span></div></div>""",
                     unsafe_allow_html=True)
 
     p1, p2 = st.columns(2)
