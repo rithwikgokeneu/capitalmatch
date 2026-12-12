@@ -1,4 +1,4 @@
-"""CapitalMatch core logic: the same steps as the n8n workflow (shortlist -> AI analyst -> guardrail),
+"""Fundlight (formerly CapitalMatch) core logic: the same steps as the n8n workflow (shortlist -> AI analyst -> guardrail),
 rewritten in Python so it can run in a public web app."""
 import json, re, time
 from datetime import date, timedelta
@@ -264,7 +264,7 @@ def report_html(f, result, n_records, apply=None, recent=None, active=None):
     """A standalone HTML copy of the report the founder can download and share."""
     esc = lambda s: (str(s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
     a = result["analysis"]; q = a["match_quality"]
-    col = {"strong": "#059669", "moderate": "#d97706", "weak": "#dc2626"}[q]
+    col, tcol = {"strong": ("#12A4A0", "#14171F"), "moderate": ("#F2A007", "#14171F"), "weak": ("#D6336C", "#fff")}[q]
     rows = "".join(
         f"<div class='m'><div class='h'><b>{i+1}. {esc(m['company_name'])}</b><span class='s'>fit {m['fit_score']}</span></div>"
         f"<div class='meta'>{esc(m.get('sector') or 'sector not reported')} · {esc(m.get('stage') or 'stage not reported')} · "
@@ -275,14 +275,16 @@ def report_html(f, result, n_records, apply=None, recent=None, active=None):
     rej = "".join(f"<li><b>{esc(x['company_name'])}</b>: {esc(x['reason'])}</li>" for x in a["rejected"])
     warn = (f"<p class='w'>The AI analyst was unavailable ({esc(result['problem'])}), so this report uses rule-based scores only.</p>"
             if result["status"] == "fallback" else "")
-    return f"""<!doctype html><html><head><meta charset="utf-8"><title>CapitalMatch report: {esc(f['company_name'])}</title>
-<style>body{{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:820px;margin:32px auto;padding:0 20px;color:#0f172a;line-height:1.55}}
-.b{{display:inline-block;background:{col};color:#fff;padding:5px 12px;border-radius:99px;font-weight:700;font-size:13px;text-transform:uppercase}}
-.m{{border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin:10px 0}}.h{{display:flex;justify-content:space-between}}
-.s{{font-weight:800;color:#0f766e}}.meta{{color:#64748b;font-size:13px}}.a{{color:#115e59;font-size:14px}}
-.box{{background:#f1f5f9;border-radius:12px;padding:12px 16px;margin:10px 0}}.w{{background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:10px}}
-a{{color:#0f766e;font-size:13px}}small{{color:#64748b}}</style></head><body>
-<small>CapitalMatch · investor match report · {date.today().isoformat()}</small>
+    return f"""<!doctype html><html><head><meta charset="utf-8"><title>Fundlight report: {esc(f['company_name'])}</title>
+<style>body{{font-family:Inter,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:820px;margin:32px auto;padding:0 20px;color:#14171F;background:#FBF3E4;line-height:1.55}}
+h1,h3{{font-family:'Bricolage Grotesque',Inter,sans-serif;color:#6E1423}}
+.top{{background:#6E1423;color:#FBF3E4;border:3px solid #14171F;border-radius:14px;padding:14px 18px;font-weight:800}}
+.b{{display:inline-block;background:{col};color:{tcol};padding:5px 12px;border-radius:99px;font-weight:700;font-size:13px;text-transform:uppercase;border:2px solid #14171F}}
+.m{{border:3px solid #14171F;border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff;box-shadow:4px 4px 0 #14171F}}.h{{display:flex;justify-content:space-between}}
+.s{{font-weight:800;background:#14171F;color:#FBF3E4;padding:2px 10px;border-radius:8px}}.meta{{color:#4A4E5A;font-size:13px}}.a{{font-size:14px}}
+.box{{background:#fff;border:2px solid #14171F;border-radius:12px;padding:12px 16px;margin:10px 0}}.w{{background:#fff;border:2px solid #D6336C;padding:10px;border-radius:10px}}
+a{{color:#6E1423;font-size:13px;font-weight:600}}small{{color:#4A4E5A}}</style></head><body>
+<div class='top'>F! fundlight · investor match report · {date.today().isoformat()}</div>
 <h1>{esc(f['company_name'])}</h1><p>{esc(f['pitch'])}</p>
 <p>{esc(f['sector'])} · {esc(f['stage'])} · raising {money(f['raise_usd'])} · {esc(f['city'])}, {esc(f['country'])}</p>
 <span class="b">{q} match</span>{warn}<h3>Summary</h3><p>{esc(a['summary'])}</p>
@@ -294,7 +296,7 @@ a{{color:#0f766e;font-size:13px}}small{{color:#64748b}}</style></head><body>
 {'<h3>Recent funding activity in your sector</h3><ul>' + ''.join(f"<li><b>{esc(x['company_name'])}</b> · {esc(x.get('stage') or 'stage not reported')} · {money(x.get('amount_usd'))} · {esc(x['date'])} · <a href='{esc(x.get('source_url'))}'>source</a></li>" for x in recent) + '</ul>' if recent else ''}
 {'<h3>Where to apply (official pages)</h3><ul>' + ''.join(f"<li><b>{esc(i['name'])}</b> ({esc(i['type'])}): {esc(i['focus'])}. <a href='{esc(i['url'])}'>{esc(i['link_label'])}</a></li>" for i in apply) + '</ul>' if apply else ''}
 <p><small>Compared against {n_records} real funding records: Crunchbase history (2014), SEC Form D filings, and recent funding news.
-Every deal links to its source so you can check it before you pitch.</small></p></body></html>"""
+Every deal links to its source so you can check it before you pitch.<br>Fundlight · Made in Boston, from Hyderabad.</small></p></body></html>"""
 
 
 # ---------------------------------------------------------------- live funding news (same quality gate as A3)

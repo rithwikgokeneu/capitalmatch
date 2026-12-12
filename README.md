@@ -1,6 +1,6 @@
-# CapitalMatch
+# Fundlight (formerly CapitalMatch)
 
-CapitalMatch helps first-time founders raising a seed round find the real funding deals most like their own, so they can target the kind of investors who back companies like theirs.
+Fundlight helps first-time founders raising a seed round find the real funding deals most like their own, so they can target the kind of investors who back companies like theirs.
 
 - `app.py`: the Streamlit interface
 - `core.py`: matching logic (rule-based shortlist, AI analyst, answer checks), the same steps as the n8n workflow from Assignment 4
