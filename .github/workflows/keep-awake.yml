@@ -33,7 +33,7 @@ jobs:
           import sys
           from playwright.sync_api import sync_playwright
 
-          URL = "https://capitalmatch-rithwik.streamlit.app/"
+          URL = "https://fundlight.streamlit.app/"
 
           def app_loaded(page):
               # The app runs inside an iframe; look for the Fundlight hero in any frame.
